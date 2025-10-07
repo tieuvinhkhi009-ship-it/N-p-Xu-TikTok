@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Demo Nạp Xu (Giả Lập)</title>
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#ffffff;
+      --muted:#6b7280;
+      --accent:#ff3b6b;
+      --glass: rgba(255,255,255,0.06);
+      --shadow: 0 6px 18px rgba(2,6,23,0.6);
+      font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background: linear-gradient(180deg,#0b1220 0%, #0d1b2b 60%), url('') no-repeat center/cover;
+      color:#0b1220;
+      min-height:100vh;
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+      padding:28px;
+      background-color:var(--bg);
+      color:#fff;
+    }
+
+    .wrap{
+      width:100%;
+      max-width:1100px;
+      display:grid;
+      grid-template-columns: 1fr 360px;
+      gap:20px;
+      align-items:start;
+    }
+
+    /* Main card */
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,0.98), rgba(250,250,250,0.96));
+      border-radius:12px;
+      padding:22px;
+      color:#0b1220;
+      box-shadow:var(--shadow);
+    }
+
+    header.h{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin-bottom:12px;
+    }
+    .logo{
+      width:56px;height:56px;border-radius:10px;
+      background:linear-gradient(135deg,#ff5d7a,#ffb37b);
+      display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;color:#fff;
+    }
+    .title{
+      font-size:18px;font-weight:700;
+    }
+    .subtitle{color:var(--muted);font-size:13px;margin-top:4px}
+
+    .note{
+      margin:14px 0;background: linear-gradient(90deg,#fffcea,#ffe7ee);
+      border:1px solid rgba(0,0,0,0.04);
+      padding:10px;border-radius:8px;color:#222;font-weight:600;
+      font-size:13px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:12px;
+    }
+
+    .pkg{
+      background:var(--glass);
+      border-radius:10px;padding:12px;cursor:pointer;
+      display:flex;flex-direction:column;gap:8px;align-items:flex-start;
+      transition:transform .15s ease, box-shadow .15s ease;
+      border:1px solid rgba(255,255,255,0.04);
+    }
+    .pkg:hover{transform:translateY(-4px); box-shadow:0 8px 20px rgba(0,0,0,0.45)}
+    .pkg.selected{outline:3px solid rgba(255,59,107,0.12); transform:translateY(-6px);}
+
+    .pkg .coins{
+      font-size:20px;font-weight:700;
+    }
+    .pkg .price{font-size:13px;color:var(--muted)}
+    .pkg .subl{font-size:12px;color:var(--muted)}
+
+    .custom{
+      grid-column: span 3;
+      display:flex;gap:10px;align-items:center;
+    }
+    .custom input{
+      flex:1;padding:8px;border-radius:8px;border:1px solid rgba(0,0,0,0.06);font-size:14px;
+    }
+    .btn{
+      background:var(--accent);color:white;padding:10px 14px;border-radius:10px;border:0;font-weight:700;cursor:pointer;
+    }
+    .btn.secondary{background:transparent;color:var(--accent);border:2px solid rgba(255,59,107,0.18)}
+
+    /* sidebar cart */
+    .cart{
+      background:linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+      border-radius:12px;padding:16px; min-height:220px;
+      border:1px solid rgba(255,255,255,0.03);
+    }
+    .cart h3{margin:0 0 8px 0}
+    .line{display:flex;justify-content:space-between;align-items:center;margin:8px 0;padding:8px;border-radius:8px;background:rgba(255,255,255,0.02)}
+    .small{font-size:13px;color:var(--muted)}
+    .total{font-weight:800;font-size:18px}
+
+    footer.note-small{
+      margin-top:12px;color: #f3f4f6;font-size:12px;opacity:0.9;
+    }
+
+    /* sticky note on top-left of card like in screenshot */
+    .sticky{
+      position:absolute;left:36px;top:36px;background:#fff;border-radius:8px;padding:8px 10px;color:#0b1220;font-weight:700;
+      box-shadow:0 10px 24px rgba(2,6,23,0.6);
+      transform: rotate(-1deg);font-size:13px;
+    }
+
+    /* modal */
+    .modal-back{
+      position:fixed;inset:0;background:rgba(2,6,23,0.6);display:none;align-items:center;justify-content:center;z-index:40;
+    }
+    .modal{
+      background:#fff;border-radius:12px;padding:18px;max-width:540px;width:96%;color:#0b1220;
+      box-shadow:0 20px 50px rgba(2,6,23,0.6);
+    }
+    .modal h4{margin:0 0 6px 0}
+    .modal .muted{color:#6b7280;font-size:13px}
+
+    /* responsive */
+    @media (max-width:980px){
+      .wrap{grid-template-columns: 1fr; padding:12px}
+      .sticky{left:12px;top:12px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" role="main">
+    <div style="position:relative">
+      <div class="sticky">TAP TAP + FOLLOW<br>24–72h FREE</div>
+
+      <div class="card" id="mainCard" aria-labelledby="title">
+        <header class="h">
+          <div class="logo">TT</div>
+          <div>
+            <div id="title" class="title">TikTok Recharge — Demo</div>
+            <div class="subtitle">Nạp: Tiết kiệm khoảng 25% với phí dịch vụ của bên thứ ba thấp hơn.</div>
+          </div>
+        </header>
+
+        <div class="note">Chú ý: Đây là giao diện mô phỏng (demo). Không thực hiện giao dịch thật ở đây.</div>
+
+        <div style="margin-top:8px">
+          <div class="grid" id="packages">
+            <!-- packages generated by JS -->
+          </div>
+
+          <div class="custom" style="margin-top:10px">
+            <input id="customAmount" type="number" min="1" placeholder="Nhập số xu (ví dụ: 10000)" />
+            <button class="btn" id="addCustom">Thêm</button>
+          </div>
+
+          <div style="margin-top:14px; display:flex; gap:10px; align-items:center;">
+            <button class="btn" id="checkoutBtn">Thanh toán giả lập</button>
+            <button class="btn secondary" id="clearBtn">Xoá chọn</button>
+          </div>
+        </div>
+
+        <div style="margin-top:14px">
+          <div class="small">Gói phổ biến: 350 xu — phù hợp creator mới</div>
+        </div>
+
+      </div>
+    </div>
+
+    <aside>
+      <div class="cart" aria-live="polite">
+        <h3>Giỏ hàng</h3>
+        <div id="cartList" style="min-height:120px">
+          <div class="small">Bạn chưa chọn gói nào.</div>
+        </div>
+        <div style="margin-top:10px" class="line">
+          <div class="small">Tổng</div>
+          <div class="total" id="totalVND">0 ₫</div>
+        </div>
+
+        <div class="line" style="margin-top:10px">
+          <div>
+            <div class="small">Nhập ID TikTok (demo)</div>
+            <input id="userId" placeholder="123456789" style="padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);width:100%;margin-top:6px;background:transparent;color:#fff"/>
+          </div>
+        </div>
+
+        <div class="note-small">Lưu ý: Đây là bản demo giao diện. Không kết nối với hệ thống TikTok thật.</div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- modal -->
+  <div class="modal-back" id="modal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h4 id="modalTitle">Xác nhận thanh toán</h4>
+      <div class="muted" id="modalBody">Bạn sắp thanh toán ...</div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px">
+        <button class="btn secondary" id="cancel">Huỷ</button>
+        <button class="btn" id="confirm">Xác nhận (Giả lập)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // packages data (mimic the screenshot)
+    const packages = [
+      {coins:30, price:9800},
+      {coins:350, price:113900},
+      {coins:700, price:227700},
+      {coins:1400, price:455300},
+      {coins:3500, price:1138100},
+      {coins:7000, price:2276200},
+    ];
+
+    const packagesContainer = document.getElementById('packages');
+    const cartList = document.getElementById('cartList');
+    const totalVND = document.getElementById('totalVND');
+    const customInput = document.getElementById('customAmount');
+    const addCustomBtn = document.getElementById('addCustom');
+    const checkoutBtn = document.getElementById('checkoutBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const modal = document.getElementById('modal');
+    const modalBody = document.getElementById('modalBody');
+    const modalTitle = document.getElementById('modalTitle');
+    const cancel = document.getElementById('cancel');
+    const confirm = document.getElementById('confirm');
+
+    let cart = [];
+
+    function formatVND(n){
+      return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") + " ₫";
+    }
+
+    function renderPackages(){
+      packagesContainer.innerHTML = '';
+      packages.forEach((p, idx)=>{
+        const el = document.createElement('div');
+        el.className = 'pkg';
+        el.setAttribute('data-idx', idx);
+        el.innerHTML = `
+          <div style="display:flex;justify-content:space-between;width:100%;align-items:center">
+            <div>
+              <div class="coins">${p.coins.toLocaleString()} xu</div>
+              <div class="subl">${p.price ? formatVND(p.price) : ''}</div>
+            </div>
+            <div style="font-size:22px;color:#ff5d7a">💎</div>
+          </div>
+          <div class="price small">Gói ${p.coins} xu</div>
+        `;
+        el.addEventListener('click',()=> addToCart(p));
+        packagesContainer.appendChild(el);
+      });
+    }
+
+    function addToCart(pkg){
+      // push a shallow copy
+      cart.push({coins: pkg.coins, price: pkg.price});
+      renderCart();
+      flashSelect(pkg.coins);
+    }
+
+    function flashSelect(coins){
+      // visual select animation on package with same coins
+      document.querySelectorAll('.pkg').forEach(k=>{
+        k.classList.remove('selected');
+        if(k.innerText.includes(coins.toString())){
+          k.classList.add('selected');
+          setTimeout(()=>k.classList.remove('selected'),700);
+        }
+      });
+    }
+
+    function renderCart(){
+      if(cart.length === 0){
+        cartList.innerHTML = '<div class="small">Bạn chưa chọn gói nào.</div>';
+      }else{
+        cartList.innerHTML = '';
+        cart.forEach((it, i)=>{
+          const row = document.createElement('div');
+          row.className = 'line';
+          row.innerHTML = `<div>${it.coins.toLocaleString()} xu <div class="small"> ${formatVND(it.price)}</div></div>
+                           <div style="display:flex;gap:8px;align-items:center">
+                             <button data-i="${i}" class="btn secondary" style="padding:6px 8px">Xóa</button>
+                           </div>`;
+          cartList.appendChild(row);
+        });
+        // add event listeners for remove
+        cartList.querySelectorAll('button').forEach(b=>{
+          b.addEventListener('click', (e)=>{
+            const idx = Number(e.currentTarget.dataset.i);
+            cart.splice(idx,1);
+            renderCart();
+          });
+        });
+      }
+      const sum = cart.reduce((s,c)=>s + (c.price||0), 0);
+      totalVND.innerText = formatVND(sum);
+    }
+
+    addCustomBtn.addEventListener('click', ()=>{
+      const val = Number(customInput.value);
+      if(!val || val <= 0){
+        alert('Nhập số xu hợp lệ (>0).');
+        return;
+      }
+      // price calculation heuristic: 1 xu = 325 VND (demo), adjust as you like
+      const price = Math.round(val * 325);
+      cart.push({coins: val, price});
+      customInput.value = '';
+      renderCart();
+    });
+
+    clearBtn.addEventListener('click', ()=>{
+      cart = [];
+      renderCart();
+    });
+
+    checkoutBtn.addEventListener('click', ()=>{
+      if(cart.length === 0){
+        alert('Vui lòng chọn gói trước khi thanh toán (demo).');
+        return;
+      }
+      const uid = document.getElementById('userId').value.trim() || '[chưa nhập ID]';
+      const sum = cart.reduce((s,c)=>s + (c.price||0), 0);
+      modalTitle.innerText = 'Xác nhận thanh toán (Giả lập)';
+      modalBody.innerHTML = `<div style="margin-bottom:8px">ID TikTok: <strong>${uid}</strong></div>
+                              <div>Tổng thanh toán: <strong>${formatVND(sum)}</strong></div>
+                              <div style="margin-top:6px" class="small">Gói:</div>
+                              <ul style="margin:6px 0 0 18px;color:#0b1220">${cart.map(c=>'<li>'+c.coins.toLocaleString()+' xu — '+formatVND(c.price)+'</li>').join('')}</ul>
+                              <div style="margin-top:10px" class="small">Lưu ý: Đây là mô phỏng – không gửi yêu cầu thật tới TikTok.</div>`;
+      modal.style.display = 'flex';
+    });
+
+    cancel.addEventListener('click', ()=> modal.style.display = 'none');
+
+    confirm.addEventListener('click', ()=>{
+      // simulate success
+      modal.style.display = 'none';
+      const sum = cart.reduce((s,c)=>s + (c.price||0), 0);
+      alert('Thanh toán giả lập thành công!\nTổng: ' + formatVND(sum) + '\n(Đây chỉ là demo)');
+      cart = [];
+      renderCart();
+    });
+
+    // initial render
+    renderPackages();
+    renderCart();
+
+    // keyboard: Enter on custom input adds
+    customInput.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') addCustomBtn.click() });
+
+  </script>
+</body>
+</html>
